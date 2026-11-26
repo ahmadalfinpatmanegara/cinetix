@@ -1,0 +1,61 @@
+# KONTRAK PENGEMBANGAN PROYEK E-TICKETING FILM (LARAVEL)
+
+Kamu adalah asisten pemrograman untuk proyek kelompok E-Ticketing Film berbasis Laravel. Patuhi seluruh aturan arsitektur, penamaan database, dan pembagian file di bawah ini agar kode antaranggota tidak bentrok.
+
+## 1. Aturan Global & Tampilan (UI/UX)
+- **CSS Framework:** Gunakan hanya satu framework yang sudah terpasang di `resources/views/layouts/` (Bootstrap 5). Dilarang membuat file CSS global baru yang menimpa style utama.
+- **Blade Inheritance:**
+  - Halaman pengunjung wajib menggunakan `@extends('layouts.app')` dan mengisi `@section('content')`.
+  - Halaman admin wajib menggunakan `@extends('layouts.admin')` dan mengisi `@section('content')`.
+- **Bahasa Kode:** Nama tabel, kolom, Model, Controller, dan Route wajib menggunakan bahasa Inggris standar Laravel. Teks tampilan antarmuka menggunakan bahasa Indonesia.
+
+## 2. Kontrak Skema Database (Wajib Seragam)
+Seluruh anggota wajib menggunakan nama tabel dan kolom berikut saat membuat relasi atau query:
+- `users`: `id`, `name`, `email`, `password`, `role` (`admin` | `user`)
+- `movies`: `id`, `title`, `slug`, `synopsis` (HTML dari WYSIWYG), `genre`, `duration_minutes`, `poster_path`, `release_date`
+- `studios`: `id`, `name`, `total_rows`, `seats_per_row`
+- `showtimes`: `id`, `movie_id`, `studio_id`, `show_date`, `start_time`, `price`
+- `seats`: `id`, `studio_id`, `seat_code` (contoh: A1, B5)
+- `bookings`: `id`, `booking_code`, `user_id`, `showtime_id`, `seat_id`, `total_price`, `status` (`pending` | `paid` | `cancelled`)
+
+## 3. Pembagian Wilayah Kerja & Batas File Per Anggota
+
+### A. Yafi — Lead Integrator, Base Layout & REST API (`feature/rest-api-endpoints`)
+- **Tanggung Jawab:** Setup layout induk, konfigurasi Laravel Sanctum, dan endpoint RESTful API.
+- **Wilayah File Eksklusif:**
+  - `resources/views/layouts/app.blade.php` & `admin.blade.php`
+  - `routes/api.php`
+  - `app/Http/Controllers/Api/*`
+  - `app/Http/Resources/*`
+- **Aturan API:** Kembalikan response JSON terstandar (`status`, `message`, `data`) untuk endpoint daftar film, jadwal tayang, dan cek kursi tersedia.
+
+### B. Bagas — Database Architect, Movie CRUD & WYSIWYG (`feature/movie-crud-wysiwyg`)
+- **Tanggung Jawab:** Migration, Model, Seeder, CRUD Film & Jadwal Tayang, serta integrasi WYSIWYG editor untuk sinopsis.
+- **Wilayah File Eksklusif:**
+  - `database/migrations/*` & `database/seeders/*`
+  - `app/Models/*`
+  - `app/Http/Controllers/Admin/MovieController.php` & `ShowtimeController.php`
+  - `resources/views/admin/movies/*` & `resources/views/admin/showtimes/*`
+  - `resources/views/movies/*`
+- **Aturan WYSIWYG:** Saat menampilkan `synopsis` di halaman publik, gunakan `{!! $movie->synopsis !!}` yang sudah disanitasi agar format teks kaya tetap tampil rapi.
+
+### C. Kezia — Auth, Booking CRUD & DataTables (`feature/auth-booking-datatables`)
+- **Tanggung Jawab:** Registrasi, Login, Middleware Role, CRUD Pemesanan Tiket/Kursi, dan DataTables server-side.
+- **Wilayah File Eksklusif:**
+  - `app/Http/Controllers/Auth/*` & `app/Http/Middleware/RoleMiddleware.php`
+  - `app/Http/Controllers/BookingController.php`
+  - `app/Http/Controllers/Admin/TransactionController.php`
+  - `resources/views/auth/*` & `resources/views/bookings/*`
+  - `resources/views/admin/transactions/*`
+- **Aturan DataTables:** Gunakan Yajra DataTables server-side untuk tabel riwayat transaksi dan daftar tiket agar ringan saat data membesar.
+
+### D. Alfin — Pengolahan File PDF & Excel (`feature/pdf-excel-export`)
+- **Tanggung Jawab:** Cetak E-Ticket PDF untuk user, ekspor laporan transaksi PDF, serta ekspor/impor data Excel.
+- **Wilayah File Eksklusif:**
+  - `app/Http/Controllers/ReportController.php`
+  - `app/Exports/*` & `app/Imports/*`
+  - `resources/views/pdf/eticket.blade.php` & `resources/views/pdf/sales_report.blade.php`
+- **Aturan File:** Gunakan `barryvdh/laravel-dompdf` untuk PDF dan `maatwebsite/excel` untuk Excel/CSV. Pastikan layout PDF menggunakan CSS inline/internal sederhana agar tidak rusak saat dirender.
+
+## 4. Instruksi Saat Memberikan Bantuan Kode
+Sebelum menulis kode, selalu pastikan komponen tersebut sesuai dengan wilayah file anggota yang meminta. Jika fitur membutuhkan data dari modul anggota lain, panggil melalui Model Eloquent atau Route yang sudah disepakati tanpa mengubah file milik anggota lain.
